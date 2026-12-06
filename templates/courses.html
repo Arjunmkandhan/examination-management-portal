@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>Courses</h1>
+    <div class="card mb-4">
+        <div class="card-header">Create course</div>
+        <div class="card-body">
+            <form method="post" class="row g-2">
+                <div class="col-md-2">
+                    <label class="form-label">Course code</label>
+                    <input name="code" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Course name</label>
+                    <input name="name" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Description</label>
+                    <input name="description" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option>active</option>
+                        <option>inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <table class="table">
+        <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        {% for c in courses %}
+            <tr>
+                <form method="post" action="{{url_for('edit_course',course_id=c.id)}}">
+                    <td>
+                        <label class="small">Course code</label>
+                        <input name="code" value="{{c.code}}" class="form-control form-control-sm">
+                    </td>
+                    <td>
+                        <label class="small">Course name</label>
+                        <input name="name" value="{{c.name}}" class="form-control form-control-sm">
+                    </td>
+                    <td>
+                        <label class="small">Description</label>
+                        <input name="description" value="{{c.description or ''}}" class="form-control form-control-sm">
+                    </td>
+                    <td>
+                        <label class="small">Status</label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option {% if c.status=='active' %}selected{% endif %}>active</option>
+                            <option {% if c.status=='inactive' %}selected{% endif %}>inactive</option>
+                        </select>
+                    </td>
+                    <td class="d-flex gap-1">
+                        <button class="btn btn-sm btn-primary">Save</button>
+                </form>
+                <form method="post" action="{{url_for('delete_course',course_id=c.id)}}">
+                    <button class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+                    </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

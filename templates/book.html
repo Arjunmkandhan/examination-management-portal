@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="d-flex justify-content-between">
+    <!-- Core student slot booking workflow -->
+        <div>
+            <h1>All examination slots</h1>
+            <p class="text-muted">You can view every slot; booking is enabled only for available slots during an open booking period.</p>
+        </div>
+        <form class="d-flex">
+            <input name="q" value="{{q}}" class="form-control" placeholder="Search course or exam">
+            <button class="btn btn-outline-primary ms-1">Search</button>
+        </form>
+    </div>
+    <div class="row g-3 mt-1">
+        {% for s in slots %}
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <span class="badge text-bg-secondary float-end">{{s.status|title}}</span>
+                        <h5>{{s.code}} · {{s.name}}</h5>
+                        <p class="mb-1">{{s.exam_type}} with {{s.examiner}}</p>
+                        <p class="text-muted">
+                            {{s.slot_date}} · {{s.start_time}}–{{s.end_time}}<br>
+                            {{s.booked}} / {{s.capacity}} seats booked<br>
+                            Examination status: {{s.exam_status|replace('_',' ')|title}}<br>
+                            Booking window: {{s.booking_start}}–{{s.booking_end}}
+                        </p>
+                        {% set in_window = s.booking_start <= today <= s.booking_end %}
+                        {% if s.exam_status=='booking_open' and s.status=='available' and in_window and s.booked < s.capacity %}
+                            <form method="post">
+                                <input type="hidden" name="slot_id" value="{{s.id}}">
+                                <button class="btn btn-primary">Book this slot</button>
+                            </form>
+                        {% elif s.status != 'available' %}
+                            <button class="btn btn-outline-secondary" disabled>Slot {{s.status}}</button>
+                        {% elif s.exam_status != 'booking_open' or not in_window %}
+                            <button class="btn btn-outline-secondary" disabled>Booking not open</button>
+                        {% else %}
+                            <button class="btn btn-outline-secondary" disabled>Full</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">No examination slots have been created yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

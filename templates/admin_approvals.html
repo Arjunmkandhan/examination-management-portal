@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>
+        Approvals &amp; deactivated accounts
+    </h1>
+    <p class="text-muted">
+        Pending student and examiner accounts need approval. Deactivated accounts can be activated again, left inactive, or permanently deleted. Permanent deletion removes all records owned by that account and releases its email address.
+    </p>
+    <table class="table table-hover">
+        <tr>
+            <th>
+                Name
+            </th>
+            <th>
+                Email
+            </th>
+            <th>
+                Role
+            </th>
+            <th>
+                Department
+            </th>
+            <th>
+                Status
+            </th>
+            <th>
+                Action
+            </th>
+        </tr>
+        {% for u in users %}
+            <tr>
+                <td>
+                    {{u.name}}
+                </td>
+                <td>
+                    {{u.email}}
+                </td>
+                <td class="text-capitalize">
+                    {{u.role}}
+                </td>
+                <td>
+                    {{u.department or '—'}}
+                </td>
+                <td>
+                    <span class="badge text-bg-{{'warning' if u.status=='pending' else 'secondary'}}">
+                        {{u.status}}
+                    </span>
+                </td>
+                <td class="d-flex gap-1">
+                    {% if u.status=='pending' %}
+                        <form method="post" action="{{url_for('manage_user',user_id=u.id,action='approve')}}">
+                            <button class="btn btn-sm btn-success">
+                                Approve
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{{url_for('manage_user',user_id=u.id,action='activate')}}">
+                            <button class="btn btn-sm btn-primary">
+                                Activate
+                            </button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{{url_for('delete_user',user_id=u.id)}}">
+                        <button class="btn btn-sm btn-outline-danger">
+                            Delete permanently
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6" class="text-muted">
+                    No pending or deactivated accounts.
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

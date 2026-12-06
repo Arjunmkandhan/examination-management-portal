@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>
+        Edit examiner profile
+    </h1>
+    <div class="card col-lg-7">
+        <div class="card-body">
+            <form method="post">
+                <label class="form-label">
+                    Name
+                </label>
+                <input name="name" value="{{profile.name}}" class="form-control mb-3" required>
+                <label class="form-label">
+                    Email
+                    <span class="text-muted">
+                        (cannot be changed)
+                    </span>
+                </label>
+                <input value="{{profile.email}}" class="form-control mb-3" readonly disabled>
+                <label class="form-label">
+                    Department
+                </label>
+                <input name="department" value="{{profile.department or ''}}" class="form-control mb-3">
+                <label class="form-label">
+                    Phone
+                </label>
+                <input name="phone" value="{{profile.phone or ''}}" class="form-control mb-3">
+                <label class="form-label">
+                    New password
+                    <span class="text-muted">
+                        (optional)
+                    </span>
+                </label>
+                <input name="password" type="password" minlength="6" class="form-control mb-3">
+                <button class="btn btn-primary">
+                    Save profile
+                </button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>All examinations</h1>
+        <a class="btn btn-outline-primary" href="{{url_for('book')}}">View all slots</a>
+    </div>
+    <p class="text-muted">All examinations are shown. Booking is available only when the status is <strong>Booking open</strong>.</p>
+    <form class="card card-body my-3 row g-2">
+        <div class="col-md-5">
+            <input name="q" value="{{q}}" class="form-control" placeholder="Search exam or course">
+        </div>
+        <div class="col-md-3">
+            <select name="course_id" class="form-select">
+                <option value="">All courses</option>
+                {% for c in courses %}
+                    <option value="{{c.id}}" {% if course_id==c.id|string %}selected{% endif %}>{{c.code}} · {{c.name}}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="exam_type" class="form-select">
+                <option value="">All types</option>
+                {% for t in ['Viva','Practical','Project Demo','Assessment'] %}
+                    <option {% if exam_type==t %}selected{% endif %}>{{t}}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">Search/filter</button>
+        </div>
+    </form>
+    <div class="row g-3">
+        {% for e in exams %}
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <span class="badge text-bg-secondary float-end">{{e.status|replace('_',' ')|title}}</span>
+                        <h5>{{e.name}}</h5>
+                        <p class="text-muted mb-1">{{e.code}} · {{e.course_name}}</p>
+                        <p>{{e.duration}} minutes · Maximum {{e.max_marks}} marks</p>
+                        <p class="small text-muted">
+                            Slot period: {{e.slot_start}}–{{e.slot_end}}<br>
+                            Booking period: {{e.booking_start}}–{{e.booking_end}}<br>
+                            {{e.available_slots}} available of {{e.total_slots}} total slot(s)
+                        </p>
+                        {% if e.status=='booking_open' %}
+                            <a class="btn btn-primary" href="{{url_for('book',q=e.code)}}">View and book slots</a>
+                        {% else %}
+                            <button class="btn btn-outline-secondary" disabled>Booking unavailable</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">No examinations have been created yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

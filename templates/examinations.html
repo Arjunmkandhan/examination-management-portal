@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>
+        Examinations
+    </h1>
+    <div class="card mb-4">
+        <div class="card-header">
+            Create examination
+        </div>
+        <div class="card-body">
+            <form method="post" class="row g-2">
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Course
+                    </label>
+                    <select name="course_id" id="course-select" class="form-select" required>
+                        <option value="">
+                            Select course
+                        </option>
+                        {% for c in courses %}
+                            <option value="{{c.id}}" data-course-name="{{c.name}}">
+                                {{c.code}}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Examination name
+                    </label>
+                    <input name="name" id="exam-name" class="form-control" placeholder="Exam name (auto-filled from course)">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Exam type
+                    </label>
+                    <select name="exam_type" class="form-select">
+                        <option>
+                            Viva
+                        </option>
+                        <option>
+                            Practical
+                        </option>
+                        <option>
+                            Project Demo
+                        </option>
+                        <option>
+                            Assessment
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Duration (minutes)
+                    </label>
+                    <input name="duration" type="number" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Maximum marks
+                    </label>
+                    <input name="max_marks" type="number" step=".5" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Slot creation starts
+                    </label>
+                    <input name="slot_start" type="date" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Slot creation ends
+                    </label>
+                    <input name="slot_end" type="date" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Student booking starts
+                    </label>
+                    <input name="booking_start" type="date" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Student booking ends
+                    </label>
+                    <input name="booking_end" type="date" class="form-control" required>
+                </div>
+                <div class="col-md-10">
+                    <label class="form-label">
+                        Initial status
+                    </label>
+                    <select name="status" class="form-select">
+                        <option value="draft">
+                            Draft
+                        </option>
+                        <option value="slot_creation">
+                            Open examiner slot creation
+                        </option>
+                        <option value="booking_open">
+                            Open student booking (after slots exist)
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-primary w-100">
+                        Create
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% for e in exams %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5>
+                        {{e.code}} · {{e.name}}
+                    </h5>
+                    <span class="badge text-bg-primary">
+                        {{e.status}}
+                    </span>
+                </div>
+                <p class="text-muted">
+                    Current examiner: {{e.assigned_examiner or 'Not assigned'}} · {{e.exam_type}} · {{e.duration}} min · {{e.max_marks}} marks
+                </p>
+                <form method="post" action="{{url_for('edit_examination',exam_id=e.id)}}" class="row g-2">
+                    <div class="col-md-2">
+                        <label class="small">
+                            Course
+                        </label>
+                        <select name="course_id" class="form-select form-select-sm">
+                            {% for c in courses %}
+                                <option value="{{c.id}}" {% if c.code==e.code %}selected{% endif %}>
+                                    {{c.code}}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small">
+                            Name
+                        </label>
+                        <input name="name" value="{{e.name}}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small">
+                            Type
+                        </label>
+                        <input name="exam_type" value="{{e.exam_type}}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="small">
+                            Minutes
+                        </label>
+                        <input name="duration" value="{{e.duration}}" type="number" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="small">
+                            Max marks
+                        </label>
+                        <input name="max_marks" value="{{e.max_marks}}" type="number" step=".5" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="small">
+                            Slot start
+                        </label>
+                        <input name="slot_start" value="{{e.slot_start}}" type="date" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="small">
+                            Slot end
+                        </label>
+                        <input name="slot_end" value="{{e.slot_end}}" type="date" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="small">
+                            Book start
+                        </label>
+                        <input name="booking_start" value="{{e.booking_start}}" type="date" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="small">
+                            Book end
+                        </label>
+                        <input name="booking_end" value="{{e.booking_end}}" type="date" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small">
+                            Status
+                        </label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="draft" {% if e.status=='draft' %}selected{% endif %}>
+                                Draft
+                            </option>
+                            <option value="slot_creation" {% if e.status=='slot_creation' %}selected{% endif %}>
+                                Open examiner slot creation
+                            </option>
+                            <option value="booking_open" {% if e.status=='booking_open' %}selected{% endif %}>
+                                Open student booking (after slots exist)
+                            </option>
+                            <option value="closed" {% if e.status=='closed' %}selected{% endif %}>
+                                Closed
+                            </option>
+                            <option value="completed" {% if e.status=='completed' %}selected{% endif %}>
+                                Completed
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="small">
+                            Assigned examiner
+                        </label>
+                        <select name="examiner_id" class="form-select form-select-sm">
+                            <option value="">
+                                Keep unassigned
+                            </option>
+                            {% for x in examiners %}
+                                <option value="{{x.id}}" {% if e.assigned_examiner_id==x.id %}selected{% endif %}>
+                                    {{x.name}}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-12 d-flex gap-2">
+                        <button class="btn btn-primary">
+                            Save all changes
+                        </button>
+                        <a class="btn btn-outline-dark" href="{{url_for('rubrics',exam_id=e.id)}}">
+                            Manage rubrics
+                        </a>
+                    </form>
+                    <form method="post" action="{{url_for('delete_examination',exam_id=e.id)}}" onsubmit="return confirm('Are you sure you want to delete this? This action cannot be undone.');">
+                        <button class="btn btn-sm btn-outline-danger">Remove examination</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-muted">
+            Create a course first, then add an examination.
+        </p>
+    {% endfor %}
+    <script>
+        const courseSelect=document.getElementById('course-select');const examName=document.getElementById('exam-name');if(courseSelect&&examName){courseSelect.addEventListener('change',()=>{const option=courseSelect.options[courseSelect.selectedIndex];if(option.dataset.courseName){examName.value=option.dataset.courseName+' Exam';examName.focus();}});}
+    </script>
+{% endblock %}

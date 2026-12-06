@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1>
+                Active users
+            </h1>
+            <p class="text-muted mb-0">
+                Only approved active accounts appear here. Pending and deactivated accounts are managed under Approvals.
+            </p>
+        </div>
+        <a class="btn btn-outline-primary" href="{{url_for('search')}}">
+            Search records
+        </a>
+    </div>
+    <table class="table table-hover">
+        <tr>
+            <th>
+                ID
+            </th>
+            <th>
+                Name
+            </th>
+            <th>
+                Email
+            </th>
+            <th>
+                Role
+            </th>
+            <th>
+                Department
+            </th>
+            <th>
+                Status
+            </th>
+            <th>
+                Action
+            </th>
+        </tr>
+        {% for u in users %}
+            <tr>
+                <td>
+                    {{u.id}}
+                </td>
+                <td>
+                    {{u.name}}
+                </td>
+                <td>
+                    {{u.email}}
+                </td>
+                <td class="text-capitalize">
+                    {{u.role}}
+                </td>
+                <td>
+                    {{u.department or '—'}}
+                </td>
+                <td>
+                    <span class="badge text-bg-{{'success' if u.status=='active' else 'warning'}}">
+                        {{u.status}}
+                    </span>
+                </td>
+                <td>
+                    {% if u.status=='active' %}
+                        <form method="post" action="{{url_for('manage_user',user_id=u.id,action='deactivate')}}">
+                            <button class="btn btn-sm btn-outline-danger">
+                                Deactivate
+                            </button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7" class="text-muted">
+                    No active student or examiner accounts.
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

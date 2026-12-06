@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-0">
+                Welcome, {{g.user.name}}
+            </h1>
+            <span class="text-muted text-capitalize">
+                {{g.user.role}} workspace
+            </span>
+        </div>
+        {% if g.user.role=='admin' %}
+            <a class="btn btn-outline-primary" href="{{url_for('search')}}">
+                Search records
+            </a>
+        {% elif g.user.role=='student' %}
+            <a class="btn btn-outline-primary" href="{{url_for('student_profile')}}">
+                Edit profile
+            </a>
+        {% endif %}
+    </div>
+    {% if g.user.role=='admin' %}
+        <div class="row g-3">
+            {% for label,value in counts.items() %}
+                <div class="col-6 col-lg-4">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <div class="text-muted">
+                                {{label}}
+                            </div>
+                            <div class="display-6">
+                                {{value}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <h3 class="mt-5">
+            Pending account approvals
+        </h3>
+        {% if pending %}
+            <table class="table">
+                <tr>
+                    <th>
+                        Name
+                    </th>
+                    <th>
+                        Email
+                    </th>
+                    <th>
+                        Role
+                    </th>
+                    <th>
+                        Department
+                    </th>
+                    <th>
+                    </th>
+                </tr>
+                {% for u in pending %}
+                    <tr>
+                        <td>
+                            {{u.name}}
+                        </td>
+                        <td>
+                            {{u.email}}
+                        </td>
+                        <td>
+                            {{u.role|capitalize}}
+                        </td>
+                        <td>
+                            {{u.department or '—'}}
+                        </td>
+                        <td>
+                            <form method="post" action="{{url_for('manage_user',user_id=u.id,action='approve')}}">
+                                <button class="btn btn-sm btn-success">
+                                    Approve
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="text-muted">
+                No approvals awaiting action.
+            </p>
+        {% endif %}
+    {% elif g.user.role=='examiner' %}
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="text-muted">
+                            Created slots
+                        </div>
+                        <div class="display-6">
+                            {{slots}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="text-muted">
+                            Booked students
+                        </div>
+                        <div class="display-6">
+                            {{booked_students}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="text-muted">
+                            Pending evaluations
+                        </div>
+                        <div class="display-6">
+                            {{pending_evaluations}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <h3>
+            Assigned examinations
+        </h3>
+        {% for e in assigned %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <strong>
+                        {{e.code}} · {{e.name}}
+                    </strong>
+                    <span class="badge text-bg-secondary float-end">
+                        {{e.status}}
+                    </span>
+                    <div class="text-muted">
+                        Slot creation: {{e.slot_start}} – {{e.slot_end}}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">
+                No examinations assigned yet.
+            </p>
+        {% endfor %}
+    {% else %}
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="text-muted">
+                            Available examinations
+                        </div>
+                        <div class="display-6">
+                            {{available|length}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="text-muted">
+                            Available slots
+                        </div>
+                        <div class="display-6">
+                            {{available_slots}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="text-muted">
+                            Active bookings
+                        </div>
+                        <div class="display-6">
+                            {{bookings|length}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="text-muted">
+                            Published results
+                        </div>
+                        <div class="display-6">
+                            {{results|length}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <h3>
+                Upcoming examinations
+            </h3>
+            <a class="btn btn-sm btn-primary" href="{{url_for('student_examinations')}}">
+                Browse examinations
+            </a>
+        </div>
+        {% for b in bookings %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <strong>
+                        {{b.name}}
+                    </strong>
+                    — {{b.slot_date}} at {{b.start_time}}
+                    <span class="badge text-bg-success ms-2">
+                        {{b.status}}
+                    </span>
+                    <form class="float-end" method="post" action="{{url_for('cancel_booking',booking_id=b.id)}}">
+                        <button class="btn btn-sm btn-outline-danger">
+                            Cancel booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">
+                No active bookings.
+            </p>
+        {% endfor %}
+        <h3 class="mt-4">
+            Examination history
+        </h3>
+        {% for b in history %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <strong>
+                        {{b.name}}
+                    </strong>
+                    — {{b.slot_date}} at {{b.start_time}}
+                    <span class="badge text-bg-secondary">
+                        {{b.status}}
+                    </span>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">
+                No completed or cancelled bookings.
+            </p>
+        {% endfor %}
+        <h3 class="mt-4">
+            Published results and feedback
+        </h3>
+        {% for r in results %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <strong>
+                        {{r.name}}
+                    </strong>
+                    : {{r.marks}} marks
+                    <br>
+                    <span class="text-muted">
+                        {{r.remarks or 'No feedback provided.'}}
+                    </span>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">
+                No published results.
+            </p>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}
+    Examination Management Portal
+{% endblock %}
+{% block content %}
+    <section class="p-5 text-center hero rounded-4">
+        <h1 class="display-5 fw-bold">
+            Examination Management Portal
+        </h1>
+        <p class="lead">
+            Manage examination schedules, slots, bookings and evaluation in one place.
+        </p>
+        <a class="btn btn-light btn-lg" href="{{ url_for('login') }}">
+            Sign in
+        </a>
+        <a class="btn btn-outline-light btn-lg" href="{{ url_for('register') }}">
+            Register
+        </a>
+    </section>
+    <div class="row text-center g-3 mt-3">
+        <div class="col-md-4">
+            <h4>
+                Admin
+            </h4>
+            <p>
+                Configure examinations, rubrics and timelines.
+            </p>
+        </div>
+        <div class="col-md-4">
+            <h4>
+                Examiner
+            </h4>
+            <p>
+                Create slots and evaluate students.
+            </p>
+        </div>
+        <div class="col-md-4">
+            <h4>
+                Student
+            </h4>
+            <p>
+                Find, book and track examination slots.
+            </p>
+        </div>
+    </div>
+{% endblock %}

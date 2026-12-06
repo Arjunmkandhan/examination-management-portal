@@ -1,0 +1,18 @@
+/* static/style.css */
+body { 
+    background: #f5f7fb; 
+}
+.hero { 
+    background: linear-gradient(135deg, #0d6efd, #533db8); 
+    color: white; 
+}
+.stat-card { 
+    border: 0; 
+    box-shadow: 0 .125rem .5rem rgba(0,0,0,.08); 
+}
+.card { 
+    border-radius: .7rem; 
+}
+.table { 
+    background: white; 
+}

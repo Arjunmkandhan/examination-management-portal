@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>
+        All examination slots
+    </h1>
+    <table class="table table-hover">
+        <tr>
+            <th>
+                Exam
+            </th>
+            <th>
+                Schedule
+            </th>
+            <th>
+                Capacity
+            </th>
+            <th>
+                Assigned examiner
+            </th>
+            <th>
+                Change examiner
+            </th>
+        </tr>
+        {% for s in slots %}
+            <tr>
+                <td>
+                    {{s.exam}}
+                </td>
+                <td>
+                    {{s.slot_date}} {{s.start_time}}–{{s.end_time}}
+                </td>
+                <td>
+                    {{s.booked}} / {{s.capacity}} ({{s.status}})
+                </td>
+                <td>
+                    {{s.examiner}}
+                </td>
+                <td>
+                    <form method="post" class="d-flex gap-1">
+                        <input type="hidden" name="slot_id" value="{{s.id}}">
+                        <label class="visually-hidden">
+                            New examiner
+                        </label>
+                        <select name="examiner_id" class="form-select form-select-sm">
+                            <option value="">
+                                Select examiner
+                            </option>
+                            {% for x in examiners %}
+                                <option value="{{x.id}}" {% if x.name==s.examiner %}selected{% endif %}>
+                                    {{x.name}}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-sm btn-primary">
+                            Update examiner
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">
+                    No slots created.
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

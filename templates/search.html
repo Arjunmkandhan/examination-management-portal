@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>Search records</h1>
+    <form class="input-group mb-4">
+        <input name="q" value="{{q}}" class="form-control" placeholder="Search name, email, course, examination, booking ID">
+        <button class="btn btn-primary">Search</button>
+    </form>
+    {% if q %}
+        <h4>People</h4>
+        <table class="table">
+            <tr>
+                <th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th>
+            </tr>
+            {% for r in results %}
+                <tr>
+                    <td>{{r.id}}</td><td>{{r.name}}</td><td>{{r.email}}</td><td>{{r.role}}</td><td>{{r.status}}</td>
+                    <td>
+                        {% if r.role!='admin' %}
+                            <form method="post" action="{{url_for('manage_user',user_id=r.id,action='deactivate')}}">
+                                <button class="btn btn-sm btn-outline-danger">Deactivate</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">No people found.</td></tr>
+            {% endfor %}
+        </table>
+        
+        <h4>Examinations</h4>
+        <table class="table">
+            <tr>
+                <th>ID</th><th>Course</th><th>Name</th><th>Type</th><th>Status</th>
+            </tr>
+            {% for e in exams %}
+                <tr>
+                    <td>{{e.id}}</td><td>{{e.code}}</td><td>{{e.name}}</td><td>{{e.exam_type}}</td><td>{{e.status}}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">No examinations found.</td></tr>
+            {% endfor %}
+        </table>
+        
+        <h4>Bookings</h4>
+        <table class="table">
+            <tr>
+                <th>ID</th><th>Student</th><th>Examination</th><th>Schedule</th><th>Status</th>
+            </tr>
+            {% for b in bookings %}
+                <tr>
+                    <td>{{b.id}}</td><td>{{b.student}}</td><td>{{b.exam}}</td><td>{{b.slot_date}}</td><td>{{b.status}}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">No bookings found.</td></tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+{% endblock %}

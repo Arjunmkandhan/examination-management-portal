@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>
+        My examination slots
+    </h1>
+    <div class="card mb-4">
+        <!-- Core examiner slot creation and editing -->
+        <div class="card-header">
+            Create slot
+        </div>
+        <div class="card-body">
+            <form method="post" class="row g-2">
+                <div class="col-md-4">
+                    <label class="form-label">
+                        Assigned examination
+                    </label>
+                    <select name="exam_id" class="form-select" required>
+                        {% for e in assigned %}
+                            <option value="{{e.id}}">
+                                {{e.code}} · {{e.name}} ({{e.status}})
+                            </option>
+                        {% else %}
+                            <option value="">
+                                No examinations assigned
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Slot date
+                    </label>
+                    <input name="slot_date" type="date" min="{{today}}" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Start time
+                    </label>
+                    <input name="start_time" type="time" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">
+                        End time
+                    </label>
+                    <input name="end_time" type="time" class="form-control" required>
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">
+                        Capacity
+                    </label>
+                    <input name="capacity" type="number" min="1" value="1" class="form-control" required>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100">
+                        Create
+                    </button>
+                </div>
+            </form>
+            <p class="small text-muted mt-2 mb-0">
+                Workflow: Admin selects <strong>Open examiner slot creation</strong>. Examiners can prepare future-dated slots while this status is active. After slots are created, Admin changes the examination to <strong>Open student booking</strong> so students can book them.
+            </p>
+        </div>
+    </div>
+    <p>
+        <a class="btn btn-outline-primary" href="{{url_for('examiner_booked')}}">
+            View students booked for my slots
+        </a>
+    </p>
+    <table class="table">
+        <tr>
+            <th>
+                Examination
+            </th>
+            <th>
+                Date and time
+            </th>
+            <th>
+                Capacity
+            </th>
+            <th>
+                Status
+            </th>
+            <th>
+                Manage
+            </th>
+        </tr>
+        {% for s in slots %}
+            <tr>
+                <form method="post" action="{{url_for('edit_slot',slot_id=s.id)}}">
+                    <td>
+                        {{s.name}}
+                    </td>
+                    <td>
+                        <label class="small">
+                            Slot date
+                        </label>
+                        <input name="slot_date" value="{{s.slot_date}}" type="date" class="form-control form-control-sm mb-1">
+                        <div class="d-flex gap-1">
+                            <div>
+                                <label class="small">
+                                    Start
+                                </label>
+                                <input name="start_time" value="{{s.start_time}}" type="time" class="form-control form-control-sm">
+                            </div>
+                            <div>
+                                <label class="small">
+                                    End
+                                </label>
+                                <input name="end_time" value="{{s.end_time}}" type="time" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <label class="small">
+                            Maximum students
+                        </label>
+                        <input name="capacity" value="{{s.capacity}}" type="number" min="1" class="form-control form-control-sm">
+                        <small>
+                            {{s.booked}} booked
+                        </small>
+                    </td>
+                    <td>
+                        {{s.status}}
+                    </td>
+                    <td class="d-flex gap-1">
+                        <button class="btn btn-sm btn-primary">
+                            Update slot
+                        </button>
+                    </form>
+                    <form method="post" action="{{url_for('delete_slot',slot_id=s.id)}}">
+                        <button class="btn btn-sm btn-outline-danger">
+                            Remove slot
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

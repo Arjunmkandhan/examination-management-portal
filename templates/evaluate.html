@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>
+        Evaluate booked students
+    </h1>
+    {% for b in bookings %}
+    <!-- Core rubric-based evaluation workflow -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>
+                    {{b.student}} · {{b.exam}}
+                </h5>
+                <p class="text-muted">
+                    Scheduled: {{b.slot_date}} · Maximum: {{b.max_marks}}
+                </p>
+                <form method="post">
+                    <input type="hidden" name="booking_id" value="{{b.booking_id}}">
+                    {% if rubric_map[b.booking_id] %}
+                        <div class="row g-2 mb-2">
+                            {% for r in rubric_map[b.booking_id] %}
+                                <div class="col-md-4">
+                                    <label class="form-label">
+                                        {{r.criterion}}
+                                        <small class="text-muted">
+                                            (max {{r.max_marks}})
+                                        </small>
+                                    </label>
+                                    <input name="rubric_{{r.id}}" type="number" min="0" max="{{r.max_marks}}" step=".5" value="0" class="form-control" required>
+                                    {% if r.description %}
+                                        <small class="text-muted">
+                                            {{r.description}}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <input name="marks" type="number" min="0" max="{{b.max_marks}}" step=".5" class="form-control mb-2" placeholder="Marks" required>
+                    {% endif %}
+                    <input name="remarks" class="form-control mb-2" placeholder="Feedback / remarks">
+                    <div class="d-flex justify-content-between">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="published" id="p{{b.booking_id}}">
+                            <label class="form-check-label" for="p{{b.booking_id}}">
+                                Publish result
+                            </label>
+                        </div>
+                        <button class="btn btn-success">
+                            Save evaluation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-muted">
+            No pending evaluations.
+        </p>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>Rubrics · {{exam.name}}</h1>
+    <form method="post" class="card card-body mb-4 row g-2">
+        <div class="col-md-4">
+            <label class="form-label">Criterion name</label>
+            <input name="criterion" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Maximum marks</label>
+            <input name="max_marks" type="number" step=".5" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Weightage</label>
+            <input name="weightage" type="number" step=".1" value="1" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Description</label>
+            <input name="description" class="form-control">
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+            <button class="btn btn-primary w-100">Add</button>
+        </div>
+    </form>
+    <table class="table">
+        <tr>
+            <th>Criterion</th>
+            <th>Maximum marks</th>
+            <th>Weightage</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+        {% for r in rubrics %}
+            <tr>
+                <form method="post" action="{{url_for('edit_rubric',rubric_id=r.id)}}">
+                    <td>
+                        <label class="small">Criterion name</label>
+                        <input name="criterion" value="{{r.criterion}}" class="form-control form-control-sm">
+                    </td>
+                    <td>
+                        <label class="small">Maximum marks</label>
+                        <input name="max_marks" value="{{r.max_marks}}" type="number" step=".5" class="form-control form-control-sm">
+                    </td>
+                    <td>
+                        <label class="small">Weightage</label>
+                        <input name="weightage" value="{{r.weightage}}" type="number" step=".1" class="form-control form-control-sm">
+                    </td>
+                    <td>
+                        <label class="small">Description</label>
+                        <input name="description" value="{{r.description or ''}}" class="form-control form-control-sm">
+                    </td>
+                    <td class="d-flex gap-1">
+                        <button class="btn btn-sm btn-primary">Save</button>
+                </form>
+                <form method="post" action="{{url_for('delete_rubric',rubric_id=r.id)}}">
+                    <button class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+                    </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

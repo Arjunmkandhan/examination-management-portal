@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>Results &amp; feedback</h1>
+    <p class="text-muted">Only results published by an examiner are shown here.</p>
+    {% for r in results %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5>{{r.code}} · {{r.exam}}</h5>
+                    <span class="badge text-bg-success">Published</span>
+                </div>
+                <p class="mb-1">{{r.exam_type}} · {{r.marks}} marks</p>
+                <p class="small text-muted">Examiner: {{r.examiner}} · Exam date: {{r.slot_date}} at {{r.start_time}}</p>
+                <div class="alert alert-light mb-0">
+                    <strong>Feedback:</strong> {{r.remarks or 'No feedback provided.'}}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No published results are available yet. Your examiner must publish the evaluation first.
+        </div>
+    {% endfor %}
+{% endblock %}

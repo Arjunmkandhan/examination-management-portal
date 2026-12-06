@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>
+        Students booked for my slots
+    </h1>
+    <table class="table table-hover">
+        <tr>
+            <th>
+                Student
+            </th>
+            <th>
+                Examination
+            </th>
+            <th>
+                Schedule
+            </th>
+            <th>
+                Booking status
+            </th>
+            <th>
+                Evaluation
+            </th>
+        </tr>
+        {% for b in bookings %}
+            <tr>
+                <td>
+                    {{b.student}}
+                    <br>
+                    <small>
+                        {{b.email}}
+                    </small>
+                </td>
+                <td>
+                    {{b.exam}}
+                </td>
+                <td>
+                    {{b.slot_date}} {{b.start_time}}–{{b.end_time}}
+                </td>
+                <td>
+                    {{b.status}}
+                </td>
+                <td>
+                    {% if b.marks is not none %}
+                        {{b.marks}} marks
+                        {% if b.remarks %}
+                            <br>
+                            <small>
+                                {{b.remarks}}
+                            </small>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-muted">
+                            Pending
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">
+                    No students are booked into your slots.
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}
